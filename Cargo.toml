@@ -1,0 +1,23 @@
+[package]
+name = "queue-master"
+version = "0.1.0"
+edition = "2021"
+description = "Sock Shop queue-master — RabbitMQ shipping-task consumer (Rust)"
+license = "Apache-2.0"
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["full"] }
+lapin = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = { version = "0.4", features = ["serde"] }
+tower-http = { version = "0.5", features = ["trace"] }
+prometheus = "0.13"
+lazy_static = "1.4"
+futures-lite = "2"
+thiserror = "1"
+
+[dev-dependencies]

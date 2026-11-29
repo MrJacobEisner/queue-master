@@ -1,23 +1,46 @@
-FROM java:openjdk-8-alpine
+# Multi-stage build for Sock Shop queue-master (Rust)
+FROM rust:1-bookworm AS builder
 
-ENV	SERVICE_USER=myuser \
-	SERVICE_UID=10001 \
-	SERVICE_GROUP=mygroup \
-	SERVICE_GID=10001
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        musl-tools \
+        pkg-config \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup target add x86_64-unknown-linux-musl
 
-RUN	addgroup -g ${SERVICE_GID} ${SERVICE_GROUP} && \
-	adduser -g "${SERVICE_NAME} user" -D -H -G ${SERVICE_GROUP} -s /sbin/nologin -u ${SERVICE_UID} ${SERVICE_USER} && \
-	apk add --update libcap && \
-	mkdir /lib64 && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/jre/lib/amd64/server/libjvm.so /lib/libjvm.so && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/lib/amd64/jli/libjli.so /lib/libjli.so && \
-	setcap 'cap_net_bind_service=+ep' $(readlink -f $(which java))
+WORKDIR /app
 
-WORKDIR /usr/src/app
-COPY *.jar ./app.jar
+# Cache dependency builds
+COPY Cargo.toml Cargo.lock* ./
+RUN mkdir src && echo "fn main() {}" > src/main.rs \
+    && cargo build --release --target x86_64-unknown-linux-musl \
+    && rm -rf src
 
-RUN	chown -R ${SERVICE_USER}:${SERVICE_GROUP} ./app.jar
+COPY src ./src
+# Touch so cargo rebuilds with real sources
+RUN touch src/main.rs \
+    && cargo build --release --target x86_64-unknown-linux-musl
+
+FROM alpine:3.20
+
+ENV SERVICE_USER=myuser \
+    SERVICE_UID=10001 \
+    SERVICE_GROUP=mygroup \
+    SERVICE_GID=10001
+
+RUN addgroup -g ${SERVICE_GID} ${SERVICE_GROUP} \
+    && adduser -D -H -G ${SERVICE_GROUP} -s /sbin/nologin -u ${SERVICE_UID} ${SERVICE_USER} \
+    && apk add --no-cache ca-certificates libcap \
+    && mkdir -p /usr/src/app
+
+COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/queue-master /usr/src/app/queue-master
+
+RUN setcap 'cap_net_bind_service=+ep' /usr/src/app/queue-master \
+    && chown -R ${SERVICE_USER}:${SERVICE_GROUP} /usr/src/app
 
 USER ${SERVICE_USER}
+WORKDIR /usr/src/app
 
-ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-jar","./app.jar", "--port=80"]
+EXPOSE 80
+
+# Match Java Docker entrypoint: listen on port 80
+ENTRYPOINT ["/usr/src/app/queue-master", "--port=80"]

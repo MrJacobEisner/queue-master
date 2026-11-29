@@ -106,6 +106,14 @@ fabric.properties
 */target
 */*/target
 
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Local verification logs
+queue-master-consume-test.txt
+
 # AWS ECS install scripts generates an SSH key file
 weave-ecs-demo-key.pem
 
