@@ -1,4 +1,4 @@
-"""Exercise the production container with the Sock Shop RabbitMQ version."""
+"""Exercise the Queue Master container with the Sock Shop RabbitMQ version."""
 import json
 import sys
 from datetime import datetime

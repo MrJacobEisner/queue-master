@@ -36,9 +36,8 @@ broker_port=$(docker port "$broker" 5672/tcp | cut -d: -f2)
 python3 "$root/test/component.py" "$app_port" consume "$broker_port"
 verify_drained
 
-docker stop -t 5 "$broker" >/dev/null
+docker exec "$broker" rabbitmqctl -q stop_app
 python3 "$root/test/component.py" "$app_port" disconnected
-docker start "$broker" >/dev/null
-broker_port=$(docker port "$broker" 5672/tcp | cut -d: -f2)
+docker exec "$broker" rabbitmqctl -q start_app
 python3 "$root/test/component.py" "$app_port" consume "$broker_port"
 verify_drained
