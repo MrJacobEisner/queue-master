@@ -1,34 +1,30 @@
-[![Build Status](https://travis-ci.org/microservices-demo/queue-master.svg?branch=master)](https://travis-ci.org/microservices-demo/queue-master)
-[![Coverage Status](https://coveralls.io/repos/github/microservices-demo/queue-master/badge.svg?branch=master)](https://coveralls.io/github/microservices-demo/queue-master?branch=master)
-[![](https://images.microbadger.com/badges/image/weaveworksdemos/queue-master.svg)](http://microbadger.com/images/weaveworksdemos/queue-master "Get your own image badge on microbadger.com")
+# Sock Shop Queue Master
 
-# DEPRECATED: queue-master
+Queue Master consumes the shipment tasks published by the Shipping service.
+It logs each shipment and acknowledges it after processing. It rejects
+malformed JSON without requeueing. The service reconnects after a broker outage.
 
-A microservices-demo service that provides reading from the shipping
-queue. It will spawn new docker containers that simulate the shipping
-process.
+It declares the non-durable `shipping-task` queue and binds it to the durable
+`shipping-task-exchange` topic exchange with routing key `shipping-task`.
+Publishing via RabbitMQ's default exchange with the same routing key also works.
 
-This build is built, tested and released by travis.
+`GET /health` returns health for Queue Master and RabbitMQ. The HTTP status stays
+200 when the RabbitMQ entry reports `err`. `GET /prometheus` exposes broker
+connectivity and the acknowledged and rejected task counts.
 
-# Test
+The container listens on port 80. Set `PORT` or pass `--port=<number>` to change
+it. When run directly, the binary defaults to port 8080. Set `AMQP_URL` to
+override the default `amqp://guest:guest@rabbitmq:5672/%2f`.
 
-`./test/test.sh < python testing file >`. For example: `./test/test.sh
-unit.py`
+## Build and test
 
-# Build
+```sh
+GROUP=local COMMIT=dev ./scripts/build.sh
+python3 -m venv /tmp/queue-master-test
+source /tmp/queue-master-test/bin/activate
+pip install pika==1.3.2
+./test/component.sh local/queue-master:dev
+```
 
-`GROUP=weaveworksdemos COMMIT=test ./scripts/build.sh`
-
-# Push
-
-`GROUP=weaveworksdemos COMMIT=test ./scripts/push.sh`
-
-
-## Redesign
-
-This service will shortly be redesigned.
-
-- Remove docker container shipping like functionality. Was only to make
-  a better demonstration on Scope.
-- Read object from queue and provide feedback on status
-- See microservices-demo/orders and microservices-demo/shipping
+The component test starts an isolated broker and worker, checks both routing
+paths, drains a burst of 500 tasks, and verifies recovery after a broker restart.

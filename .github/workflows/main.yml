@@ -2,72 +2,40 @@ name: ci
 
 on:
   push:
-    branches:
-    - "*"  # run for branches
-    tags:
-    - "*"  # run for tags
+    branches: ['**']
+    tags: ['v*']
   pull_request:
-    branches:
-    - "*"  # run for branches
-    tags:
-    - "*"  # run for tags
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      GROUP: weaveworksdemos 
-      COMMIT: ${{ github.sha }}
-      REPO: queue-master
     steps:
-    - uses: actions/checkout@v2
-
-
-    - uses: actions/setup-java@v1
-      with:
-        java-version: '8' # The JDK version to make available on the path.
-        java-package: jdk # (jre, jdk, or jdk+fx) - defaults to jdk
-        architecture: x64 # (x64 or x86) - defaults to x64
-
- 
-    #
-    #
-    # Build
-    - name: Build jar files
-      run: ./scripts/build.sh
-
-    #
-    #
-    # Unit test
-    - name: Run unit tests
-      run: ./test/test.sh unit.py
-
-    #
-    #
-    # Component test
-    - name: Run component tests
-      run: ./test/test.sh component.py
-
-    #
-    #
-    # Upload coverage results to coveralls
-    - name: Submit Coveralls
-      env:
-        COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
-      if: github.event.pull_request.head.repo.full_name == github.repository
-      run: docker run --rm -v ${HOME}/.m2:/root/.m2 -v ${PWD}/test/..:/usr/src/mymaven -w /usr/src/mymaven maven:3.2-jdk-8 mvn -DrepoToken=${COVERALLS_TOKEN} -DserviceJobId=${GITHUB_RUN_ID} -Dbranch=${GITHUB_REF} -DpullRequest=${GITHUB_HEAD_REF} -DserviceName=GITHUB verify jacoco:report coveralls:report
-
-    #
-    #
-    # Push to dockerhub
-    - name: Push to Docker Hub
-      uses: docker/build-push-action@v1
-      if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
-      with:
-        username: ${{ secrets.DOCKER_USER }}
-        password: ${{ secrets.DOCKER_PASS }}
-        repository: ${{ env.GROUP }}/${{ env.REPO }}
-        tag_with_ref: true
-        tag_with_sha: true
-        path: docker/queue-master
-        dockerfile: docker/queue-master/Dockerfile
+      - uses: actions/checkout@v4
+      - name: Check formatting and lint
+        run: |
+          rustup toolchain install 1.90 --profile minimal --component rustfmt,clippy
+          cargo +1.90 fmt --check
+          cargo +1.90 clippy --locked -- -D warnings
+      - name: Build the runtime image
+        run: GROUP=local COMMIT=ci ./scripts/build.sh
+      - name: Test against RabbitMQ
+        run: |
+          python3 -m venv /tmp/queue-master-test
+          source /tmp/queue-master-test/bin/activate
+          pip install pika==1.3.2
+          ./test/component.sh local/queue-master:ci
+      - name: Publish release image
+        if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          DOCKER_USER: ${{ secrets.DOCKER_USER }}
+          DOCKER_PASS: ${{ secrets.DOCKER_PASS }}
+        run: |
+          if [[ -n "$DOCKER_USER" && -n "$DOCKER_PASS" ]]; then
+            printf '%s' "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+            image=weaveworksdemos/queue-master
+            tag=${GITHUB_REF_NAME//\//-}
+            docker tag local/queue-master:ci "$image:$tag"
+            docker push "$image:$tag"
+            docker tag local/queue-master:ci "$image:sha-${GITHUB_SHA:0:7}"
+            docker push "$image:sha-${GITHUB_SHA:0:7}"
+          fi

@@ -1,23 +1,17 @@
-FROM java:openjdk-8-alpine
+FROM rust:1.90-bookworm AS build
+WORKDIR /usr/src/queue-master
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN --mount=type=secret,id=cargo-ca \
+    if [ -f /run/secrets/cargo-ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/cargo-ca; fi \
+    && cargo build --locked --release
 
-ENV	SERVICE_USER=myuser \
-	SERVICE_UID=10001 \
-	SERVICE_GROUP=mygroup \
-	SERVICE_GID=10001
-
-RUN	addgroup -g ${SERVICE_GID} ${SERVICE_GROUP} && \
-	adduser -g "${SERVICE_NAME} user" -D -H -G ${SERVICE_GROUP} -s /sbin/nologin -u ${SERVICE_UID} ${SERVICE_USER} && \
-	apk add --update libcap && \
-	mkdir /lib64 && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/jre/lib/amd64/server/libjvm.so /lib/libjvm.so && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/lib/amd64/jli/libjli.so /lib/libjli.so && \
-	setcap 'cap_net_bind_service=+ep' $(readlink -f $(which java))
-
-WORKDIR /usr/src/app
-COPY *.jar ./app.jar
-
-RUN	chown -R ${SERVICE_USER}:${SERVICE_GROUP} ./app.jar
-
-USER ${SERVICE_USER}
-
-ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-jar","./app.jar", "--port=80"]
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libcap2-bin \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /usr/src/queue-master/target/release/queue-master /usr/local/bin/queue-master
+RUN setcap cap_net_bind_service=+ep /usr/local/bin/queue-master
+USER 10001:10001
+EXPOSE 80
+ENV PORT=80
+ENTRYPOINT ["/usr/local/bin/queue-master"]
