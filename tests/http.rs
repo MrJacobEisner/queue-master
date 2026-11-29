@@ -116,3 +116,16 @@ async fn info_is_empty_object() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body, "{}");
 }
+
+#[tokio::test]
+async fn health_aliases_match_spring_mvc_matching() {
+    let state = AppState::new(80);
+    for uri in ["/health/", "/health.json"] {
+        let (status, _, body) = call(&state, "GET", uri).await;
+        assert_eq!(status, StatusCode::OK, "{uri}");
+        let v: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["health"].as_array().unwrap().len(), 2, "{uri}");
+    }
+    let (_, _, prom) = call(&state, "GET", "/prometheus").await;
+    assert!(prom.contains("counter_status_200_health 2"), "{prom}");
+}

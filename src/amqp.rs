@@ -1,5 +1,6 @@
 use std::error::Error;
 use std::future::Future;
+use std::io::Write;
 use std::time::Duration;
 
 use amqprs::{
@@ -149,7 +150,8 @@ async fn consume(args: &OpenConnectionArguments, state: &AppState) -> Result<(),
 /// `ConditionalRejectingErrorHandler`.
 pub fn handle_payload(body: &[u8], state: &AppState) -> Result<Shipment, serde_json::Error> {
     let shipment = Shipment::from_json(body)?;
-    println!("{}", shipment.log_line());
+    // Best effort, like Java's `System.out`: a failed write must not stop consumption.
+    let _ = writeln!(std::io::stdout().lock(), "{}", shipment.log_line());
     state.record_shipment();
     Ok(shipment)
 }

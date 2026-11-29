@@ -58,6 +58,8 @@ pub fn health_report(rabbitmq_ok: bool, now: DateTime<Utc>) -> Health {
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health", only_get(get(health)))
+        .route("/health/", only_get(get(health)))
+        .route("/health.json", only_get(get(health)))
         .route("/metrics", only_get(get(metrics)))
         .route("/metrics.json", only_get(get(metrics)))
         .route("/prometheus", only_get(get(prometheus)))
@@ -78,7 +80,7 @@ pub fn metric_suffix(path: &str, status: StatusCode) -> &'static str {
         return "unmapped";
     }
     match path {
-        "/health" => "health",
+        "/health" | "/health/" | "/health.json" => "health",
         "/metrics" | "/metrics.json" => "metrics",
         "/prometheus" => "prometheus",
         "/info" | "/info.json" => "info",
