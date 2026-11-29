@@ -71,13 +71,6 @@ impl Config {
         }
         Ok(cfg)
     }
-
-    pub fn amqp_uri(&self) -> String {
-        format!(
-            "amqp://{}:{}@{}:{}/%2f",
-            self.rabbitmq_username, self.rabbitmq_password, self.rabbitmq_host, self.rabbitmq_port
-        )
-    }
 }
 
 fn parse_port(v: &str) -> Result<u16, String> {
@@ -102,7 +95,6 @@ mod tests {
         let c = cfg(&[], &[]).unwrap();
         assert_eq!(c.port, 8080);
         assert_eq!(c.rabbitmq_host, "rabbitmq");
-        assert_eq!(c.amqp_uri(), "amqp://guest:guest@rabbitmq:5672/%2f");
     }
 
     #[test]

@@ -1,8 +1,6 @@
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Instant;
-
-use lapin::ConnectionStatus;
 
 use crate::metrics::Metrics;
 
@@ -16,7 +14,7 @@ struct Inner {
     port: u16,
     started: Instant,
     metrics: Metrics,
-    amqp_status: Mutex<Option<ConnectionStatus>>,
+    rabbitmq_connected: AtomicBool,
     shipments_received: AtomicU64,
 }
 
@@ -27,7 +25,7 @@ impl AppState {
                 port,
                 started: Instant::now(),
                 metrics: Metrics::default(),
-                amqp_status: Mutex::new(None),
+                rabbitmq_connected: AtomicBool::new(false),
                 shipments_received: AtomicU64::new(0),
             }),
         }
@@ -45,17 +43,14 @@ impl AppState {
         &self.inner.metrics
     }
 
-    pub fn set_amqp_status(&self, status: Option<ConnectionStatus>) {
-        *self.inner.amqp_status.lock().unwrap() = status;
+    pub fn set_rabbitmq_connected(&self, connected: bool) {
+        self.inner
+            .rabbitmq_connected
+            .store(connected, Ordering::Relaxed);
     }
 
     pub fn rabbitmq_connected(&self) -> bool {
-        self.inner
-            .amqp_status
-            .lock()
-            .unwrap()
-            .as_ref()
-            .is_some_and(ConnectionStatus::connected)
+        self.inner.rabbitmq_connected.load(Ordering::Relaxed)
     }
 
     pub fn record_shipment(&self) {

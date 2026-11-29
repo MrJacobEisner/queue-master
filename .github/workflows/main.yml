@@ -39,7 +39,7 @@ jobs:
 
     - name: Unit and integration tests
       env:
-        AMQP_TEST_URL: amqp://guest:guest@127.0.0.1:5672/%2f
+        AMQP_TEST_HOST: 127.0.0.1
       run: cargo test --locked
 
     - name: Build image

@@ -4,7 +4,7 @@
 
 A microservices-demo (Sock Shop) service that consumes shipping tasks from
 RabbitMQ. It is written in Rust ([axum](https://github.com/tokio-rs/axum) +
-[lapin](https://github.com/amqp-rs/lapin)) and is a drop-in replacement for the
+[amqprs](https://github.com/gftea/amqprs)) and is a drop-in replacement for the
 original Java/Spring Boot `weaveworksdemos/queue-master` image.
 
 ## Behaviour
@@ -58,11 +58,11 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-The RabbitMQ integration test (`tests/amqp.rs`) runs when `AMQP_TEST_URL` is set:
+The RabbitMQ integration test (`tests/amqp.rs`) runs when `AMQP_TEST_HOST` (and optionally `AMQP_TEST_PORT`) is set:
 
 ```
 docker run -d --rm -p 5672:5672 rabbitmq:3.6.8
-AMQP_TEST_URL='amqp://guest:guest@127.0.0.1:5672/%2f' cargo test
+AMQP_TEST_HOST=127.0.0.1 cargo test
 ```
 
 # Push

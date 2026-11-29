@@ -7,10 +7,9 @@ license = "Apache-2.0"
 publish = false
 
 [dependencies]
+amqprs = "2"
 axum = "0.8"
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
-futures-lite = "2"
-lapin = { version = "2", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal", "time", "net", "sync"] }
@@ -19,6 +18,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
 [dev-dependencies]
 http-body-util = "0.1.5"
+tokio = { version = "1.54.1", features = ["test-util", "macros", "rt-multi-thread"] }
 tower = { version = "0.5", features = ["util"] }
 
 [profile.release]

@@ -26,7 +26,7 @@ async fn main() {
         "Connecting to RabbitMQ at {}:{}",
         cfg.rabbitmq_host, cfg.rabbitmq_port
     );
-    tokio::spawn(amqp::run(cfg.amqp_uri(), state.clone()));
+    tokio::spawn(amqp::run(cfg.clone(), state.clone()));
 
     let listener = match tokio::net::TcpListener::bind(("0.0.0.0", cfg.port)).await {
         Ok(l) => l,

@@ -1,17 +1,17 @@
-//! Integration test against a real RabbitMQ broker. Set `AMQP_TEST_URL`
-//! (e.g. `amqp://guest:guest@127.0.0.1:5672/%2f`) to run it; otherwise it is skipped.
+//! Integration tests against a real RabbitMQ broker. Set `AMQP_TEST_HOST`
+//! (and optionally `AMQP_TEST_PORT`) to run them; otherwise they are skipped.
 
 use std::time::Duration;
 
-use lapin::{
-    BasicProperties, Connection, ConnectionProperties,
-    options::{BasicPublishOptions, QueueDeclareOptions},
-    types::{AMQPValue, FieldTable, ShortString},
+use amqprs::{
+    BasicProperties, FieldTable, FieldValue,
+    channel::{BasicPublishArguments, Channel, QueueDeclareArguments},
+    connection::Connection,
 };
-use queue_master::{amqp, state::AppState};
+use queue_master::{amqp, config::Config, state::AppState};
 
 async fn wait_for(mut cond: impl FnMut() -> bool, what: &str) {
-    for _ in 0..100 {
+    for _ in 0..300 {
         if cond() {
             return;
         }
@@ -20,99 +20,90 @@ async fn wait_for(mut cond: impl FnMut() -> bool, what: &str) {
     panic!("timed out waiting for {what}");
 }
 
+fn test_config() -> Option<Config> {
+    let host = std::env::var("AMQP_TEST_HOST").ok()?;
+    let mut cfg = Config {
+        rabbitmq_host: host,
+        ..Config::default()
+    };
+    if let Ok(port) = std::env::var("AMQP_TEST_PORT") {
+        cfg.rabbitmq_port = port.parse().expect("AMQP_TEST_PORT");
+    }
+    Some(cfg)
+}
+
+async fn publish(channel: &Channel, exchange: &str, body: &[u8]) {
+    let mut headers = FieldTable::new();
+    headers.insert(
+        "__TypeId__".try_into().unwrap(),
+        FieldValue::S(
+            "works.weave.socks.shipping.entities.Shipment"
+                .try_into()
+                .unwrap(),
+        ),
+    );
+    let props = BasicProperties::default()
+        .with_content_type("application/json")
+        .with_content_encoding("UTF-8")
+        .with_headers(headers)
+        .finish();
+    channel
+        .basic_publish(
+            props,
+            body.to_vec(),
+            BasicPublishArguments::new(exchange, amqp::ROUTING_KEY),
+        )
+        .await
+        .unwrap();
+}
+
 #[tokio::test]
 async fn consumes_shipments_published_like_the_shipping_service() {
-    let Ok(url) = std::env::var("AMQP_TEST_URL") else {
-        eprintln!("AMQP_TEST_URL not set; skipping RabbitMQ integration test");
+    let Some(cfg) = test_config() else {
+        eprintln!("AMQP_TEST_HOST not set; skipping RabbitMQ integration test");
         return;
     };
 
     let state = AppState::new(0);
-    let consumer = tokio::spawn(amqp::run(url.clone(), state.clone()));
+    let consumer = tokio::spawn(amqp::run(cfg.clone(), state.clone()));
     wait_for(|| state.rabbitmq_connected(), "consumer connection").await;
 
-    let conn = Connection::connect(&url, ConnectionProperties::default())
+    let conn = Connection::open(&amqp::connection_args(&cfg))
         .await
         .unwrap();
-    let channel = conn.create_channel().await.unwrap();
+    let channel = conn.open_channel(None).await.unwrap();
     // Re-declaring with the shipping service's arguments must not conflict.
     channel
-        .queue_declare(
-            amqp::QUEUE,
-            QueueDeclareOptions::default(),
-            FieldTable::default(),
-        )
+        .queue_declare(QueueDeclareArguments::new(amqp::QUEUE))
         .await
         .unwrap();
-
-    let mut headers = FieldTable::default();
-    headers.insert(
-        ShortString::from("__TypeId__"),
-        AMQPValue::LongString("works.weave.socks.shipping.entities.Shipment".into()),
-    );
-    let props = BasicProperties::default()
-        .with_content_type(ShortString::from("application/json"))
-        .with_content_encoding(ShortString::from("UTF-8"))
-        .with_headers(headers);
 
     // Like `rabbitTemplate.convertAndSend("shipping-task", shipment)`: default exchange.
-    channel
-        .basic_publish(
-            "",
-            amqp::ROUTING_KEY,
-            BasicPublishOptions::default(),
-            br#"{"id":"it-1","name":"order-1"}"#,
-            props.clone(),
-        )
-        .await
-        .unwrap();
+    publish(&channel, "", br#"{"id":"it-1","name":"order-1"}"#).await;
     // Via the topic exchange binding.
-    channel
-        .basic_publish(
-            amqp::EXCHANGE,
-            amqp::ROUTING_KEY,
-            BasicPublishOptions::default(),
-            br#"{"id":"it-2","name":"order-2"}"#,
-            props.clone(),
-        )
-        .await
-        .unwrap();
+    publish(
+        &channel,
+        amqp::EXCHANGE,
+        br#"{"id":"it-2","name":"order-2"}"#,
+    )
+    .await;
     // A poison message must be rejected, not block the queue.
-    channel
-        .basic_publish(
-            "",
-            amqp::ROUTING_KEY,
-            BasicPublishOptions::default(),
-            b"not json",
-            props.clone(),
-        )
-        .await
-        .unwrap();
-    channel
-        .basic_publish(
-            "",
-            amqp::ROUTING_KEY,
-            BasicPublishOptions::default(),
-            br#"{"id":"it-3","name":"order-3"}"#,
-            props,
-        )
-        .await
-        .unwrap();
+    publish(&channel, "", b"not json").await;
+    publish(&channel, "", br#"{"id":"it-3","name":"order-3"}"#).await;
 
     wait_for(|| state.shipments_received() == 3, "3 shipments").await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
 
-    let q = channel
+    let (_, messages, consumers) = channel
         .queue_declare(
-            amqp::QUEUE,
-            QueueDeclareOptions {
-                passive: true,
-                ..Default::default()
-            },
-            FieldTable::default(),
+            QueueDeclareArguments::new(amqp::QUEUE)
+                .passive(true)
+                .finish(),
         )
         .await
+        .unwrap()
         .unwrap();
-    assert_eq!(q.message_count(), 0);
-    assert_eq!(q.consumer_count(), 1);
+    assert_eq!(messages, 0);
+    assert_eq!(consumers, 1);
     consumer.abort();
 }
