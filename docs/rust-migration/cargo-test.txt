@@ -1,0 +1,38 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (target/debug/build/queue-master/cd8eac5cac6111aa/out/queue_master-cd8eac5cac6111aa)
+
+running 4 tests
+test tests::java_shipment_format ... ok
+test tests::invalid_message_is_not_a_shipment ... ok
+test tests::java_style_port_argument_overrides_configuration ... ok
+test tests::jackson_constructor_defaults_and_nulls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/queue-master/5226e028fdbf1dbd/out/queue_master-5226e028fdbf1dbd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/routes.rs (target/debug/build/queue-master/e07a8994292dc006/out/routes-e07a8994292dc006)
+
+running 6 tests
+test actuator_metrics_are_json ... ok
+test missing_route_has_spring_error_shape ... ok
+test http_methods_preserve_spring_contract ... ok
+test health_preserves_java_contract ... ok
+test prometheus_is_text ... ok
+Received shipment task: Shipment compatibility test
+Received shipment task: Shipment compatibility test
+Invalid Shipment JSON; rejecting without requeue: expected value at line 1 column 1
+test rabbitmq_consumes_java_headers_and_rust_json ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests queue_master
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,2 @@
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O     PIDS
+ebcb1d668b9f   rc-qm-rust   22.98%    10.58MiB / 512MiB   2.07%     26.4MB / 39.1MB   1.32MB / 0B   3

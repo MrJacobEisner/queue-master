@@ -1,0 +1,62 @@
+{
+  "java_shipping": {
+    "status": 201,
+    "body": {
+      "id": "compat-java_shipping",
+      "name": "57a98d98e4b00679b4a830af"
+    }
+  },
+  "rust_shipping": {
+    "status": 201,
+    "body": {
+      "id": "compat-rust_shipping",
+      "name": "57a98d98e4b00679b4a830af"
+    }
+  },
+  "consumer_image": "rc-qm-rust:dev",
+  "publisher_images": [
+    "weaveworksdemos/shipping:0.4.8",
+    "rc-shipping:rust"
+  ],
+  "before_metrics": {
+    "counter.status.200.health": 426211,
+    "queue.master.rabbitmq.connected": 1,
+    "queue.master.rejected": 0,
+    "queue.master.shipments": 2
+  },
+  "after_metrics": {
+    "counter.status.200.health": 426211,
+    "queue.master.rabbitmq.connected": 1,
+    "queue.master.rejected": 0,
+    "queue.master.shipments": 4
+  },
+  "acknowledged_delta": 2,
+  "queue": {
+    "name": "shipping-task",
+    "durable": false,
+    "auto_delete": false,
+    "consumer_details": [
+      {
+        "arguments": [],
+        "prefetch_count": 1,
+        "ack_required": true,
+        "exclusive": false,
+        "consumer_tag": "queue-master",
+        "channel_details": {
+          "peer_host": "172.19.0.3",
+          "peer_port": 35064,
+          "connection_name": "172.19.0.3:35064 -> 172.19.0.2:5672",
+          "user": "guest",
+          "number": 1,
+          "node": "rabbit@bb3b6b5ce578",
+          "name": "172.19.0.3:35064 -> 172.19.0.2:5672 (1)"
+        },
+        "queue": {
+          "vhost": "/",
+          "name": "shipping-task"
+        }
+      }
+    ]
+  },
+  "queue_depth_raw": "Listing queues ...\nshipping-task\t0\t0\t1\n"
+}
