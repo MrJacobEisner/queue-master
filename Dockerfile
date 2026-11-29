@@ -1,23 +1,46 @@
-FROM java:openjdk-8-alpine
+# syntax=docker/dockerfile:1
 
-ENV	SERVICE_USER=myuser \
-	SERVICE_UID=10001 \
-	SERVICE_GROUP=mygroup \
-	SERVICE_GID=10001
+FROM rust:1-bookworm AS build
+# Keep parallelism modest by default; override with --build-arg CARGO_BUILD_JOBS=N.
+ARG CARGO_BUILD_JOBS=2
+ENV CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS} \
+    CARGO_TERM_COLOR=never
+WORKDIR /src
 
-RUN	addgroup -g ${SERVICE_GID} ${SERVICE_GROUP} && \
-	adduser -g "${SERVICE_NAME} user" -D -H -G ${SERVICE_GROUP} -s /sbin/nologin -u ${SERVICE_UID} ${SERVICE_USER} && \
-	apk add --update libcap && \
-	mkdir /lib64 && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/jre/lib/amd64/server/libjvm.so /lib/libjvm.so && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/lib/amd64/jli/libjli.so /lib/libjli.so && \
-	setcap 'cap_net_bind_service=+ep' $(readlink -f $(which java))
+# Build dependencies first so source edits don't invalidate this layer.
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir src \
+    && echo 'fn main() {}' > src/main.rs \
+    && touch src/lib.rs \
+    && cargo build --release --locked --bin queue-master \
+    && rm -rf src
 
-WORKDIR /usr/src/app
-COPY *.jar ./app.jar
+COPY src ./src
+RUN touch src/main.rs src/lib.rs \
+    && cargo build --release --locked --bin queue-master \
+    && cp target/release/queue-master /queue-master
 
-RUN	chown -R ${SERVICE_USER}:${SERVICE_GROUP} ./app.jar
+FROM debian:bookworm-slim
 
-USER ${SERVICE_USER}
+ARG SERVICE_UID=10001
+ARG SERVICE_GID=10001
 
-ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-jar","./app.jar", "--port=80"]
+COPY --from=build /queue-master /usr/local/bin/queue-master
+
+# Non-root user (same uid/gid as the original image's "myuser"), plus the
+# file capability that lets it bind port 80 with `cap_drop: all` +
+# `cap_add: NET_BIND_SERVICE`. libcap2-bin is only needed for setcap.
+RUN groupadd --system --gid ${SERVICE_GID} queue-master \
+    && useradd --system --uid ${SERVICE_UID} --gid ${SERVICE_GID} \
+       --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin queue-master \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends libcap2-bin \
+    && setcap cap_net_bind_service=+ep /usr/local/bin/queue-master \
+    && apt-get purge -y --auto-remove libcap2-bin \
+    && rm -rf /var/lib/apt/lists/*
+
+USER ${SERVICE_UID}:${SERVICE_GID}
+ENV PORT=80 \
+    RUST_LOG=info
+EXPOSE 80
+ENTRYPOINT ["/usr/local/bin/queue-master"]

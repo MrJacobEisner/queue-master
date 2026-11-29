@@ -1,0 +1,7 @@
+target/
+.git/
+.github/
+docs/
+examples/
+tests/
+*.md
