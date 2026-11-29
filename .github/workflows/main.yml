@@ -9,57 +9,42 @@ on:
   pull_request:
     branches:
     - "*"  # run for branches
-    tags:
-    - "*"  # run for tags
 
 jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      GROUP: weaveworksdemos 
+      GROUP: weaveworksdemos
       COMMIT: ${{ github.sha }}
       REPO: queue-master
+    services:
+      rabbitmq:
+        image: rabbitmq:3.6.8
+        ports:
+        - 5672:5672
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
-
-    - uses: actions/setup-java@v1
+    - uses: dtolnay/rust-toolchain@stable
       with:
-        java-version: '8' # The JDK version to make available on the path.
-        java-package: jdk # (jre, jdk, or jdk+fx) - defaults to jdk
-        architecture: x64 # (x64 or x86) - defaults to x64
+        components: clippy, rustfmt
 
- 
-    #
-    #
-    # Build
-    - name: Build jar files
-      run: ./scripts/build.sh
+    - uses: Swatinem/rust-cache@v2
 
-    #
-    #
-    # Unit test
-    - name: Run unit tests
-      run: ./test/test.sh unit.py
+    - name: Check formatting
+      run: cargo fmt --check
 
-    #
-    #
-    # Component test
-    - name: Run component tests
-      run: ./test/test.sh component.py
+    - name: Clippy
+      run: cargo clippy --all-targets --locked -- -D warnings
 
-    #
-    #
-    # Upload coverage results to coveralls
-    - name: Submit Coveralls
+    - name: Unit and integration tests
       env:
-        COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
-      if: github.event.pull_request.head.repo.full_name == github.repository
-      run: docker run --rm -v ${HOME}/.m2:/root/.m2 -v ${PWD}/test/..:/usr/src/mymaven -w /usr/src/mymaven maven:3.2-jdk-8 mvn -DrepoToken=${COVERALLS_TOKEN} -DserviceJobId=${GITHUB_RUN_ID} -Dbranch=${GITHUB_REF} -DpullRequest=${GITHUB_HEAD_REF} -DserviceName=GITHUB verify jacoco:report coveralls:report
+        AMQP_TEST_URL: amqp://guest:guest@127.0.0.1:5672/%2f
+      run: cargo test --locked
 
-    #
-    #
-    # Push to dockerhub
+    - name: Build image
+      run: docker build -t ${GROUP}/${REPO}:${COMMIT} .
+
     - name: Push to Docker Hub
       uses: docker/build-push-action@v1
       if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
@@ -69,5 +54,5 @@ jobs:
         repository: ${{ env.GROUP }}/${{ env.REPO }}
         tag_with_ref: true
         tag_with_sha: true
-        path: docker/queue-master
-        dockerfile: docker/queue-master/Dockerfile
+        path: .
+        dockerfile: Dockerfile

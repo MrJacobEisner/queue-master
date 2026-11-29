@@ -1,34 +1,70 @@
-[![Build Status](https://travis-ci.org/microservices-demo/queue-master.svg?branch=master)](https://travis-ci.org/microservices-demo/queue-master)
-[![Coverage Status](https://coveralls.io/repos/github/microservices-demo/queue-master/badge.svg?branch=master)](https://coveralls.io/github/microservices-demo/queue-master?branch=master)
 [![](https://images.microbadger.com/badges/image/weaveworksdemos/queue-master.svg)](http://microbadger.com/images/weaveworksdemos/queue-master "Get your own image badge on microbadger.com")
 
-# DEPRECATED: queue-master
+# queue-master
 
-A microservices-demo service that provides reading from the shipping
-queue. It will spawn new docker containers that simulate the shipping
-process.
+A microservices-demo (Sock Shop) service that consumes shipping tasks from
+RabbitMQ. It is written in Rust ([axum](https://github.com/tokio-rs/axum) +
+[lapin](https://github.com/amqp-rs/lapin)) and is a drop-in replacement for the
+original Java/Spring Boot `weaveworksdemos/queue-master` image.
 
-This build is built, tested and released by travis.
+## Behaviour
 
-# Test
+- Connects to RabbitMQ as `guest`/`guest` and declares the same topology as the
+  Java service: non-durable queue `shipping-task`, durable topic exchange
+  `shipping-task-exchange`, binding with routing key `shipping-task`.
+- Consumes `Shipment` JSON messages (`{"id": "...", "name": "..."}`, published by
+  the [shipping](https://github.com/microservices-demo/shipping) service),
+  prints `Received shipment task: <name>` and acks them (prefetch 1). Messages
+  that are not valid JSON are rejected without requeue. Reconnects every 5s if
+  RabbitMQ is unavailable.
 
-`./test/test.sh < python testing file >`. For example: `./test/test.sh
-unit.py`
+## HTTP API
+
+| Route | Description |
+|-------|-------------|
+| `GET /health` | `{"health":[{"service":"queue-master","status":"OK","date":"..."},{"service":"queue-master-rabbitmq","status":"OK"\|"err","date":"..."}]}` |
+| `GET /metrics` | Actuator-style JSON metrics (`counter.status.<code>.<path>`, `gauge.response.<path>`, uptime, ...) |
+| `GET /prometheus` | Prometheus text format (`counter_status_200_health`, `gauge_response_health`, ...) |
+| `GET /info` | `{}` |
+
+Unknown paths return a Spring-style JSON 404; wrong methods return 405 with `Allow: GET`.
+
+## Configuration
+
+| Argument | Environment | Default |
+|----------|-------------|---------|
+| `--port=<n>` | `PORT` | `8080` (the image passes `--port=80`) |
+| `--spring.rabbitmq.host=<host>` | `SPRING_RABBITMQ_HOST` / `RABBITMQ_HOST` | `rabbitmq` |
+| `--spring.rabbitmq.port=<n>` | `SPRING_RABBITMQ_PORT` / `RABBITMQ_PORT` | `5672` |
+| `--spring.rabbitmq.username=<u>` | `SPRING_RABBITMQ_USERNAME` / `RABBITMQ_USERNAME` | `guest` |
+| `--spring.rabbitmq.password=<p>` | `SPRING_RABBITMQ_PASSWORD` / `RABBITMQ_PASSWORD` | `guest` |
+
+Log level is controlled with `RUST_LOG` (default `info`).
 
 # Build
 
-`GROUP=weaveworksdemos COMMIT=test ./scripts/build.sh`
+```
+cargo build --release
+docker build -t weaveworksdemos/queue-master .
+```
+
+or `GROUP=weaveworksdemos COMMIT=test ./scripts/build.sh`.
+
+# Test
+
+```
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+The RabbitMQ integration test (`tests/amqp.rs`) runs when `AMQP_TEST_URL` is set:
+
+```
+docker run -d --rm -p 5672:5672 rabbitmq:3.6.8
+AMQP_TEST_URL='amqp://guest:guest@127.0.0.1:5672/%2f' cargo test
+```
 
 # Push
 
 `GROUP=weaveworksdemos COMMIT=test ./scripts/push.sh`
-
-
-## Redesign
-
-This service will shortly be redesigned.
-
-- Remove docker container shipping like functionality. Was only to make
-  a better demonstration on Scope.
-- Read object from queue and provide feedback on status
-- See microservices-demo/orders and microservices-demo/shipping
