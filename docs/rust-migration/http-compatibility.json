@@ -1,0 +1,140 @@
+{
+  "GET /health": {
+    "java": {
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": null,
+      "body": "{\"health\":[{\"service\":\"queue-master\",\"status\":\"OK\",\"date\":\"2026-11-29T01:53:16.021Z\"},{\"service\":\"queue-master-rabbitmq\",\"status\":\"OK\",\"date\":\"2026-11-29T01:53:16.021Z\"}]}"
+    },
+    "rust": {
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": null,
+      "body": "{\"health\":[{\"service\":\"queue-master\",\"status\":\"OK\",\"date\":\"2026-11-29T01:53:16.045Z\"},{\"service\":\"queue-master-rabbitmq\",\"status\":\"OK\",\"date\":\"2026-11-29T01:53:16.045Z\"}]}"
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true,
+      "body_except_timestamps": true
+    }
+  },
+  "HEAD /health": {
+    "java": {
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": null,
+      "body": ""
+    },
+    "rust": {
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": null,
+      "body": ""
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true,
+      "body_except_timestamps": true
+    }
+  },
+  "POST /health": {
+    "java": {
+      "status": 405,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": "GET",
+      "body": "{\"timestamp\":1795917196369,\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'POST' not supported\",\"path\":\"/health\"}"
+    },
+    "rust": {
+      "status": 405,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": "GET",
+      "body": "{\"timestamp\":1795917196376,\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'POST' not supported\",\"path\":\"/health\"}"
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true,
+      "body_except_timestamps": true
+    }
+  },
+  "OPTIONS /health": {
+    "java": {
+      "status": 200,
+      "content_type": null,
+      "allow": "GET,HEAD",
+      "body": ""
+    },
+    "rust": {
+      "status": 200,
+      "content_type": null,
+      "allow": "GET,HEAD",
+      "body": ""
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true,
+      "body_except_timestamps": true
+    }
+  },
+  "GET /missing": {
+    "java": {
+      "status": 404,
+      "content_type": "application/hal+json;charset=UTF-8",
+      "allow": null,
+      "body": "{\"timestamp\":1795917196400,\"status\":404,\"error\":\"Not Found\",\"message\":\"No message available\",\"path\":\"/missing\"}"
+    },
+    "rust": {
+      "status": 404,
+      "content_type": "application/hal+json;charset=UTF-8",
+      "allow": null,
+      "body": "{\"timestamp\":1795917196401,\"status\":404,\"error\":\"Not Found\",\"message\":\"No message available\",\"path\":\"/missing\"}"
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true,
+      "body_except_timestamps": true
+    }
+  },
+  "GET /prometheus": {
+    "java": {
+      "status": 200,
+      "content_type": "text/plain; version=0.0.4;charset=utf-8",
+      "allow": null,
+      "body": "# HELP counter_status_404_star_star counter_status_404_star_star\n# TYPE counter_status_404_star_star counter\ncounter_status_404_star_star 1.0\n# HELP gauge_response_unmapped gauge_response_unmapped\n# TYPE gauge_response_unmapped gauge\ngauge_response_unmapped 8.0\n# HELP counter_status_200_prometheus counter_status_200_prometheus\n# TYPE counter_status_200_prometheus counter\ncounter_status_200_prometheus 1.0\n# HELP counter_status_405_unmapped counter_status_405_unmapped\n# TYPE counter_status_405_unmapped counter\ncounter_status_405_unmapped 1.0\n# HELP gauge_response_prometheus gauge_response_prometheus\n# TYPE gauge_response_prometheus gauge\ngauge_response_prometheus 18.0\n# HELP counter_status_200_health counter_status_200_health\n# TYPE counter_status_200_health counter\ncounter_status_200_health 2.0\n# HELP gauge_response_health gauge_response_health\n# TYPE gauge_response_health gauge\ngauge_response_health 5.0\n# HELP gauge_response_star_star gauge_response_star_star\n# TYPE gauge_response_star_star gauge\ngauge_response_star_star 23.0\n"
+    },
+    "rust": {
+      "status": 200,
+      "content_type": "text/plain; version=0.0.4;charset=utf-8",
+      "allow": null,
+      "body": "# HELP queue_master_rabbitmq_connected RabbitMQ consumer connection status\n# TYPE queue_master_rabbitmq_connected gauge\nqueue_master_rabbitmq_connected 1\n# HELP queue_master_shipments_total Successfully acknowledged shipments\n# TYPE queue_master_shipments_total counter\nqueue_master_shipments_total 0\n# HELP queue_master_rejected_total Invalid messages rejected without requeue\n# TYPE queue_master_rejected_total counter\nqueue_master_rejected_total 0\n# HELP counter_status_200_health counter_status_200_health\n# TYPE counter_status_200_health counter\ncounter_status_200_health 2\n"
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true
+    }
+  },
+  "GET /metrics": {
+    "java": {
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": null,
+      "body": "{\"mem\":671146,\"mem.free\":460091,\"processors\":4,\"instance.uptime\":777550,\"uptime\":798733,\"systemload.average\":3.36669921875,\"heap.committed\":614912,\"heap.init\":192512,\"heap.used\":154820,\"heap\":2728960,\"nonheap.committed\":58048,\"nonheap.init\":2496,\"nonheap.used\":56234,\"nonheap\":0,\"threads.peak\":26,\"threads.daemon\":19,\"threads.totalStarted\":30,\"threads\":26,\"classes\":7147,\"classes.loaded\":7147,\"classes.unloaded\":0,\"gc.ps_scavenge.count\":11,\"gc.ps_scavenge.time\":1956,\"gc.ps_marksweep.count\":2,\"gc.ps_marksweep.time\":828,\"httpsessions.max\":-1,\"httpsessions.active\":0,\"gauge.response.health\":0.0,\"gauge.response.prometheus\":18.0,\"gauge.response.unmapped\":10.0,\"gauge.response.star-star\":11.0,\"counter.status.405.unmapped\":2,\"counter.status.200.health\":5,\"counter.status.404.star-star\":2,\"counter.status.200.prometheus\":2}"
+    },
+    "rust": {
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "allow": null,
+      "body": "{\"counter.status.200.health\":2,\"queue.master.rabbitmq.connected\":1,\"queue.master.rejected\":0,\"queue.master.shipments\":0}"
+    },
+    "matches": {
+      "status": true,
+      "content_type": true,
+      "allow": true
+    }
+  }
+}

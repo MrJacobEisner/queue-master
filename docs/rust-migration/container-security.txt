@@ -1,0 +1,8 @@
+User=10001:10001 ReadonlyRootfs=true CapDrop=["ALL"] CapAdd=["CAP_NET_BIND_SERVICE"]
+HTTP/1.1 200 OK
+content-type: application/json;charset=UTF-8
+content-length: 171
+date: Sun, 29 Nov 2026 02:03:14 GMT
+
+{"health":[{"service":"queue-master","status":"OK","date":"2026-11-29T02:03:14.613Z"},{"service":"queue-master-rabbitmq","status":"OK","date":"2026-11-29T02:03:14.613Z"}]}/usr/local/bin/queue-master cap_net_bind_service=ep
+Image size bytes=36279063

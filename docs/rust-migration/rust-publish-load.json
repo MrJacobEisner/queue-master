@@ -1,0 +1,251 @@
+{
+  "label": "rust",
+  "transport": "RabbitMQ 3.6.8 management HTTP publish, Java Shipment type header",
+  "concurrency": 20,
+  "duration_seconds": 30.01160543699916,
+  "routed_messages": 28351,
+  "publish_requests_per_second": 944.6678905437054,
+  "publish_latency_ms": {
+    "mean": 20.827229931888947,
+    "p50": 19.316578000143636,
+    "p95": 34.29909500118811,
+    "p99": 47.096620000957046,
+    "max": 227.71126699990418
+  },
+  "error_count": 0,
+  "errors": [],
+  "broker_acknowledged_delta": 28351,
+  "broker_queue_after": {
+    "ready": 0,
+    "unacknowledged": 0,
+    "consumers": 1
+  },
+  "elapsed_including_ack_stats_snapshot_seconds": 37.03689179199864,
+  "real_data": {
+    "customer_id": "57a98d98e4b00679b4a830af",
+    "catalogue_id": "03fef6ac-1896-4ce8-bd69-b798f85c6e0b",
+    "catalogue_price": 99.99
+  },
+  "idle_container_stats": {
+    "BlockIO": "1.32MB / 0B",
+    "CPUPerc": "0.00%",
+    "Container": "rc-qm-rust",
+    "ID": "ebcb1d668b9f",
+    "MemPerc": "1.92%",
+    "MemUsage": "9.84MiB / 512MiB",
+    "Name": "rc-qm-rust",
+    "NetIO": "72.6MB / 107MB",
+    "PIDs": "3"
+  },
+  "load_container_stats": [
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "12.08%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.03%",
+      "MemUsage": "10.37MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "73MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "9.59%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.03%",
+      "MemUsage": "10.39MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "73.4MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "11.37%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.03%",
+      "MemUsage": "10.41MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "73.8MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "10.43%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.09%",
+      "MemUsage": "10.68MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "74.3MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "9.94%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.09%",
+      "MemUsage": "10.71MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "74.7MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "10.59%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.10%",
+      "MemUsage": "10.73MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "75.1MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "11.70%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.05%",
+      "MemUsage": "10.5MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "75.6MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "12.22%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.10%",
+      "MemUsage": "10.78MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "76.1MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "12.73%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.11%",
+      "MemUsage": "10.8MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "76.7MB / 108MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "18.05%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.12%",
+      "MemUsage": "10.84MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "77.4MB / 109MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "10.83%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.02%",
+      "MemUsage": "10.35MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "78MB / 109MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "12.18%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.07%",
+      "MemUsage": "10.6MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "78.6MB / 109MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "12.35%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.02%",
+      "MemUsage": "10.35MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "79.2MB / 109MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "11.91%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.07%",
+      "MemUsage": "10.6MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "79.7MB / 109MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "31.18%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.12%",
+      "MemUsage": "10.83MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "80.9MB / 109MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "31.31%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.07%",
+      "MemUsage": "10.61MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "83.4MB / 110MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "0.00%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.02%",
+      "MemUsage": "10.35MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "83.4MB / 110MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "0.00%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.02%",
+      "MemUsage": "10.35MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "83.4MB / 110MB",
+      "PIDs": "3"
+    },
+    {
+      "BlockIO": "1.32MB / 0B",
+      "CPUPerc": "0.00%",
+      "Container": "rc-qm-rust",
+      "ID": "ebcb1d668b9f",
+      "MemPerc": "2.02%",
+      "MemUsage": "10.35MiB / 512MiB",
+      "Name": "rc-qm-rust",
+      "NetIO": "83.4MB / 110MB",
+      "PIDs": "3"
+    }
+  ]
+}

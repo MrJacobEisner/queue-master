@@ -1,0 +1,229 @@
+{
+  "label": "java",
+  "transport": "RabbitMQ 3.6.8 management HTTP publish, Java Shipment type header",
+  "concurrency": 20,
+  "duration_seconds": 30.02296800000113,
+  "routed_messages": 15738,
+  "publish_requests_per_second": 524.198673495552,
+  "publish_latency_ms": {
+    "mean": 37.9851277677694,
+    "p50": 35.590559999036486,
+    "p95": 62.60793199908221,
+    "p99": 85.75210700109892,
+    "max": 247.5227699997049
+  },
+  "error_count": 0,
+  "errors": [],
+  "broker_acknowledged_delta": 15738,
+  "broker_queue_after": {
+    "ready": 0,
+    "unacknowledged": 0,
+    "consumers": 1
+  },
+  "elapsed_including_ack_stats_snapshot_seconds": 48.09828588600067,
+  "real_data": {
+    "customer_id": "57a98d98e4b00679b4a830af",
+    "catalogue_id": "03fef6ac-1896-4ce8-bd69-b798f85c6e0b",
+    "catalogue_price": 99.99
+  },
+  "idle_container_stats": {
+    "BlockIO": "30.1MB / 61.4kB",
+    "CPUPerc": "0.07%",
+    "Container": "rc-qm-java",
+    "ID": "f59c5f05ade5",
+    "MemPerc": "54.54%",
+    "MemUsage": "279.2MiB / 512MiB",
+    "Name": "rc-qm-java",
+    "NetIO": "14.6MB / 22.8MB",
+    "PIDs": "52"
+  },
+  "load_container_stats": [
+    {
+      "BlockIO": "30.1MB / 164kB",
+      "CPUPerc": "65.96%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "57.91%",
+      "MemUsage": "296.5MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "14.6MB / 22.8MB",
+      "PIDs": "54"
+    },
+    {
+      "BlockIO": "30.1MB / 184kB",
+      "CPUPerc": "74.98%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.19%",
+      "MemUsage": "313.3MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "14.7MB / 22.8MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 250kB",
+      "CPUPerc": "38.81%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "60.82%",
+      "MemUsage": "311.4MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "14.9MB / 22.9MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "47.11%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.08%",
+      "MemUsage": "312.7MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "15.2MB / 22.9MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "30.24%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.04%",
+      "MemUsage": "312.5MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "15.4MB / 23MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "29.80%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.87%",
+      "MemUsage": "316.8MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "15.6MB / 23MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "19.97%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.24%",
+      "MemUsage": "313.6MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "15.8MB / 23.1MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "16.14%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.37%",
+      "MemUsage": "314.2MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "16MB / 23.1MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "17.27%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.32%",
+      "MemUsage": "314MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "16.3MB / 23.2MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "18.30%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.26%",
+      "MemUsage": "313.7MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "16.5MB / 23.2MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "87.78%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "62.64%",
+      "MemUsage": "320.7MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "17.1MB / 23.3MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "80.93%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "64.55%",
+      "MemUsage": "330.5MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "17.8MB / 23.5MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 307kB",
+      "CPUPerc": "68.69%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.96%",
+      "MemUsage": "317.2MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "18.7MB / 23.7MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 328kB",
+      "CPUPerc": "82.36%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "62.04%",
+      "MemUsage": "317.7MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "20.1MB / 24MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 328kB",
+      "CPUPerc": "0.11%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.61%",
+      "MemUsage": "315.4MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "20.9MB / 24.2MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 328kB",
+      "CPUPerc": "0.06%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.61%",
+      "MemUsage": "315.4MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "20.9MB / 24.2MB",
+      "PIDs": "109"
+    },
+    {
+      "BlockIO": "30.1MB / 328kB",
+      "CPUPerc": "0.48%",
+      "Container": "rc-qm-java",
+      "ID": "f59c5f05ade5",
+      "MemPerc": "61.27%",
+      "MemUsage": "313.7MiB / 512MiB",
+      "Name": "rc-qm-java",
+      "NetIO": "20.9MB / 24.2MB",
+      "PIDs": "95"
+    }
+  ]
+}

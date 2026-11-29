@@ -1,0 +1,55 @@
+{
+  "before": {
+    "http_status": 200,
+    "body": {
+      "health": [
+        {
+          "service": "queue-master",
+          "status": "OK",
+          "date": "2026-11-29T02:03:01.043Z"
+        },
+        {
+          "service": "queue-master-rabbitmq",
+          "status": "OK",
+          "date": "2026-11-29T02:03:01.043Z"
+        }
+      ]
+    }
+  },
+  "broker_down": {
+    "http_status": 200,
+    "body": {
+      "health": [
+        {
+          "service": "queue-master",
+          "status": "OK",
+          "date": "2026-11-29T02:03:01.765Z"
+        },
+        {
+          "service": "queue-master-rabbitmq",
+          "status": "err",
+          "date": "2026-11-29T02:03:01.765Z"
+        }
+      ]
+    }
+  },
+  "down_detection_seconds_including_docker_stop": 0.7212144860004628,
+  "broker_recovered": {
+    "http_status": 200,
+    "body": {
+      "health": [
+        {
+          "service": "queue-master",
+          "status": "OK",
+          "date": "2026-11-29T02:03:11.225Z"
+        },
+        {
+          "service": "queue-master-rabbitmq",
+          "status": "OK",
+          "date": "2026-11-29T02:03:11.225Z"
+        }
+      ]
+    }
+  },
+  "recovery_seconds_including_broker_startup": 9.024273119999634
+}
