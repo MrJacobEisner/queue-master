@@ -1,0 +1,31 @@
+[package]
+name = "queue-master"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Sock Shop queue-master: consumes shipping-task messages from RabbitMQ and (optionally) spawns worker containers"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+bollard = "0.21"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+futures-util = "0.3"
+lapin = { version = "4", default-features = false, features = ["tokio"] }
+prometheus = { version = "0.14", features = ["process"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time", "net"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

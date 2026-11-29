@@ -9,55 +9,55 @@ on:
   pull_request:
     branches:
     - "*"  # run for branches
-    tags:
-    - "*"  # run for tags
 
 jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      GROUP: weaveworksdemos 
+      GROUP: weaveworksdemos
       COMMIT: ${{ github.sha }}
       REPO: queue-master
+    services:
+      rabbitmq:
+        image: rabbitmq:3.6.8
+        ports:
+        - 5672:5672
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
-
-    - uses: actions/setup-java@v1
+    - uses: dtolnay/rust-toolchain@stable
       with:
-        java-version: '8' # The JDK version to make available on the path.
-        java-package: jdk # (jre, jdk, or jdk+fx) - defaults to jdk
-        architecture: x64 # (x64 or x86) - defaults to x64
+        components: rustfmt, clippy
 
- 
+    - uses: Swatinem/rust-cache@v2
+
+    - name: Format
+      run: cargo fmt --all -- --check
+
+    - name: Clippy
+      run: cargo clippy --all-targets --locked -- -D warnings
+
     #
+    # Unit + integration tests (real RabbitMQ from the service container,
+    # real Docker daemon of the runner for the worker spawner).
+    - name: Test
+      env:
+        QM_IT_AMQP_URL: amqp://guest:guest@127.0.0.1:5672/%2f
+        QM_IT_DOCKER_IMAGE: rabbitmq:3.6.8
+      run: cargo test --locked
+
     #
-    # Build
-    - name: Build jar files
+    # Build the image
+    - name: Build image
       run: ./scripts/build.sh
 
-    #
-    #
-    # Unit test
-    - name: Run unit tests
-      run: ./test/test.sh unit.py
+    - name: Smoke test image
+      run: |
+        docker run -d --name qm-smoke -p 18481:80 ${GROUP}/${REPO}:${COMMIT}
+        for i in $(seq 30); do curl -sf localhost:18481/health && break; sleep 1; done
+        curl -sf localhost:18481/prometheus | grep queue_master_messages_received_total
+        docker rm -f qm-smoke
 
-    #
-    #
-    # Component test
-    - name: Run component tests
-      run: ./test/test.sh component.py
-
-    #
-    #
-    # Upload coverage results to coveralls
-    - name: Submit Coveralls
-      env:
-        COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
-      if: github.event.pull_request.head.repo.full_name == github.repository
-      run: docker run --rm -v ${HOME}/.m2:/root/.m2 -v ${PWD}/test/..:/usr/src/mymaven -w /usr/src/mymaven maven:3.2-jdk-8 mvn -DrepoToken=${COVERALLS_TOKEN} -DserviceJobId=${GITHUB_RUN_ID} -Dbranch=${GITHUB_REF} -DpullRequest=${GITHUB_HEAD_REF} -DserviceName=GITHUB verify jacoco:report coveralls:report
-
-    #
     #
     # Push to dockerhub
     - name: Push to Docker Hub
@@ -69,5 +69,5 @@ jobs:
         repository: ${{ env.GROUP }}/${{ env.REPO }}
         tag_with_ref: true
         tag_with_sha: true
-        path: docker/queue-master
+        path: .
         dockerfile: docker/queue-master/Dockerfile

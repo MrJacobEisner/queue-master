@@ -1,23 +1,36 @@
-FROM java:openjdk-8-alpine
+# Multi-stage build for the Rust queue-master.
+# Build from the repository root:
+#   docker build -t weaveworksdemos/queue-master .   (identical to docker/queue-master/Dockerfile)
+#
+# Behind a TLS-intercepting proxy, pass the CA bundle as an (optional) secret:
+#   --secret id=ca,src=/path/to/ca-bundle.crt
+# plus the usual HTTPS_PROXY build args. Without the secret the build is unchanged.
 
-ENV	SERVICE_USER=myuser \
-	SERVICE_UID=10001 \
-	SERVICE_GROUP=mygroup \
-	SERVICE_GID=10001
+FROM rust:1.91-slim-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN --mount=type=secret,id=ca,required=false \
+    --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    if [ -s /run/secrets/ca ]; then \
+        export CARGO_HTTP_CAINFO=/run/secrets/ca SSL_CERT_FILE=/run/secrets/ca; \
+    fi && \
+    cargo build --release --locked --bin queue-master && \
+    cp target/release/queue-master /queue-master
 
-RUN	addgroup -g ${SERVICE_GID} ${SERVICE_GROUP} && \
-	adduser -g "${SERVICE_NAME} user" -D -H -G ${SERVICE_GROUP} -s /sbin/nologin -u ${SERVICE_UID} ${SERVICE_USER} && \
-	apk add --update libcap && \
-	mkdir /lib64 && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/jre/lib/amd64/server/libjvm.so /lib/libjvm.so && \
-	ln -s /usr/lib/jvm/java-1.8-openjdk/lib/amd64/jli/libjli.so /lib/libjli.so && \
-	setcap 'cap_net_bind_service=+ep' $(readlink -f $(which java))
-
-WORKDIR /usr/src/app
-COPY *.jar ./app.jar
-
-RUN	chown -R ${SERVICE_USER}:${SERVICE_GROUP} ./app.jar
-
-USER ${SERVICE_USER}
-
-ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-jar","./app.jar", "--port=80"]
+FROM debian:bookworm-slim
+LABEL org.opencontainers.image.title="queue-master" \
+      org.opencontainers.image.description="Sock Shop queue-master (Rust)" \
+      org.opencontainers.image.source="https://github.com/microservices-demo/queue-master"
+COPY --from=build /queue-master /usr/local/bin/queue-master
+ENV PORT=80 \
+    RUST_LOG=info
+EXPOSE 80
+# Runs as root (like the Java image did) so it can bind port 80 and, when
+# SPAWN_WORKERS=true, talk to a bind-mounted /var/run/docker.sock (owned by
+# root:docker, mode 660). To run unprivileged instead use e.g.
+#   --user 10001:$(stat -c %g /var/run/docker.sock) -e PORT=8080
+# or keep port 80 with --cap-add NET_BIND_SERVICE --sysctl net.ipv4.ip_unprivileged_port_start=0.
+USER root
+ENTRYPOINT ["/usr/local/bin/queue-master"]
