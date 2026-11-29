@@ -35,8 +35,10 @@ _testmain.go
 *.exe
 *.test
 *.prof
-### Java template
+### Rust
 /target/
+
+### Java template
 *.class
 
 # Mobile Tools for Java (J2ME)
