@@ -48,7 +48,7 @@ impl Config {
         }
         if let Some(v) = env_lookup("SPRING_RABBITMQ_PORT") {
             cfg.rabbitmq_port = parse_port(&v)?;
-        } else if let Some(port) = env_lookup("RABBITMQ_PORT").and_then(|v| v.parse().ok()) {
+        } else if let Some(port) = env_lookup("RABBITMQ_PORT").and_then(|v| v.trim().parse().ok()) {
             // Non-numeric values (e.g. Kubernetes service links such as
             // `tcp://10.0.0.1:5672`) are ignored.
             cfg.rabbitmq_port = port;
@@ -136,7 +136,7 @@ mod tests {
         assert_eq!(c.rabbitmq_port, 5672);
         let c = Config::from_sources(env, ["--spring.rabbitmq.port=5673".to_string()]).unwrap();
         assert_eq!(c.rabbitmq_port, 5673);
-        let env = |k: &str| (k == "RABBITMQ_PORT").then(|| "5674".to_string());
+        let env = |k: &str| (k == "RABBITMQ_PORT").then(|| " 5674\n".to_string());
         assert_eq!(
             Config::from_sources(env, std::iter::empty())
                 .unwrap()
