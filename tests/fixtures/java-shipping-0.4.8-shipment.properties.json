@@ -1,0 +1,13 @@
+{
+  "_source": "Captured from weaveworksdemos/shipping:0.4.8 (Spring AMQP RabbitTemplate + Jackson2JsonMessageConverter) after POST /shipping {\"id\":\"9368b5cc-9b02-4e61-bd23-5020ce307b33\",\"name\":\"57a98d98e4b00679b4a830b2\"} (a real order shipment from the baseline orders-db). Body bytes are in java-shipping-0.4.8-shipment.body.",
+  "exchange": "",
+  "routing_key": "shipping-task",
+  "content_type": "application/json",
+  "content_encoding": "UTF-8",
+  "delivery_mode": 2,
+  "priority": 0,
+  "headers": {
+    "__TypeId__": "works.weave.socks.shipping.entities.Shipment"
+  },
+  "body_hex": "7b226964223a2239333638623563632d396230322d346536312d626432332d353032306365333037623333222c226e616d65223a22353761393864393865346230303637396234613833306232227d"
+}
